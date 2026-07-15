@@ -1,5 +1,5 @@
 <?php 
-define('API','http://128.24.65.165:8073/ApprRequest.svc');
+define('API','http://52.191.66.247:8081/ApprRequest.svc');
 function api($endpoint,$data_array = []){
         $result = array();
        /* $endpoint = API.'/FetchOWMDemoEmployeeDetails';

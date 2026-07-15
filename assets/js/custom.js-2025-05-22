@@ -1,0 +1,1975 @@
+var $ = jQuery;
+var ajaxurl = ajax_object.ajaxurl
+import { LoadModule } from './inc/helper.js';
+LoadModule($);
+/*
+*
+*/
+
+async function updateText() {
+    await new Promise(resolve => setTimeout(resolve, 1000)); // wait 2 seconds
+    $(".fs_thread_name").text("Request Details");
+}
+jQuery(document).ready(function () {
+
+   
+      
+    updateText();
+      
+    $('.showUpgradeRequest').hide();
+    $('.showUpgradeRequest2').hide();
+
+    /*
+    *Populate International Roaming Plans and Long Distance Foridable Form Data
+    * Added by apu
+    */
+
+    function getFirstNonEmptyValue(dataString) {
+        return dataString.split(",")
+            .map(item => item.trim())  // Remove spaces
+            .find(item => item.length > 0) || null;  // Return first valid value or null
+    }
+
+    // Reusable function to filter JSON by allowed keys
+    function filterJSON(data, allowedKeys) {
+        let filteredData = {};
+        $.each(data, function (key, value) {
+            if (allowedKeys.includes(key)) {
+                filteredData[key] = value;
+            }
+        });
+        return filteredData;
+    }
+
+
+    $('.employee-details').on('click', function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#uemail').val();
+        const emp_nonce_field = $('#emp_nonce_field').val();
+        const proSku = $('#proSku').val();
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'get_emp_details',
+                email: email,
+                emp_nonce_field: emp_nonce_field,
+                proSku: proSku
+            },
+            success: function (response) {
+                console.log(response.data);
+
+                if (response.success) {
+
+                    var data = response.data;
+
+                     // Check if data is empty or all values are blank
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }
+
+                    $("input[name='fname']").val(data.FirstName);
+                    $("input[name='lname']").val(data.LastName);
+                    $("input[name='current_cost_centre']").val(data.CostCentre);
+
+                    $("input[name='manager_fname']").val(data.ManagerFirstName);
+                    $("input[name='manager_lname']").val(data.ManagerLastName);
+                    $("input[name='manager_email']").val(data.ManagerEmailId);
+
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("input[name='carrier_name']").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("input[name='device_model']").val(firstValidDeviceModel);
+
+                    let carrierStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidCarrierStatus = carrierStatus || "No Status Available";
+                    $("input[name='subscription_status']").val(firstValidCarrierStatus);
+
+
+
+                    // Clear and repopulate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("select[name='mobileNo']");
+                    subscriptionDropdown.empty(); // Clears all existing options
+
+
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+
+
+                    $("input[name='api_data']").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus', 'ServiceType'])));
+
+                }
+
+            }
+
+
+        });
+    });
+
+
+    $('.lookup').on('click', function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#uemail').val();
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'form_get_data',
+                email: email
+            },
+            success: function (response) {
+
+                console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+
+                    $("input[name='fname']").val(data.FirstName);
+                    $("input[name='lname']").val(data.LastName);
+
+                    $("input[name='current_cost_centre']").val(data.CostCentre);
+
+                    $("input[name='upgradeStat']").val("No");
+
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("input[name='carrier_name']").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("input[name='device_model']").val(firstValidDeviceModel);
+
+                    let carrierStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidCarrierStatus = carrierStatus || "No Status Available";
+                    $("input[name='carrier_status']").val(firstValidCarrierStatus);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("select[name='mopbileNo']");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    $("input[name='api_data']").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre','ContractExpirationDate'])));
+
+                }
+            }
+        });
+    });
+
+
+    $(document).on('change', 'select[name="mopbileNo"]', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("input[name='api_data']").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        
+
+        var ContractExpirationDate = parseOtherData.ContractExpirationDate.split(",");
+        console.log(ContractExpirationDate[index]);
+        //console.log(index);
+
+        // now update relative fields
+        $("input[name='carrier_name']").val(WirelessCarrier[index]);
+        $("input[name='device_model']").val(DeviceModel[index]);
+        $("input[name='carrier_status']").val(CarrierStatus[index]);
+        $("input[name='current_cost_centre']").val(losCostCentre[index]);
+
+        if (ContractExpirationDate[index] != ' ') {
+
+
+            var date = new Date(ContractExpirationDate[index]);
+
+            // Format the date
+            var day = date.getDate();
+            var month = date.toLocaleString('default', { month: 'long' });
+            var year = date.getFullYear();
+
+            
+            var formattedDate = day + ' ' + month + ', ' + year;
+
+            console.log(month); 
+            if (month != 'Invalid Date') {
+                $("input[name='endDate']").val(formattedDate);
+            } else {
+                $("input[name='endDate']").val('');
+            }
+			
+			checkEligibility(ContractExpirationDate[index]);
+           
+        } else {
+            $("input[name='endDate']").val('');
+            $("input[name='upgradeStat']").val('Yes');
+        }
+    });
+
+    // Function to add suffixes (st, nd, rd, th)
+    function getOrdinalSuffix(day) {
+
+        
+        if (day > 3 && day < 21) return day + 'th'; // Special case for 11th to 13th
+        switch (day % 10) {
+            case 1:  return day + 'st';
+            case 2:  return day + 'nd';
+            case 3:  return day + 'rd';
+            default: return day + 'th';
+        }
+    }
+
+    function convertToDateOnlyOriginalFormat(dateString) {
+        dateString = dateString.replace(/\s/g, ',');
+        dateString = dateString.replace(/,,/g, ',');
+        dateString = dateString.replace(/,/g, ' ');
+
+        const date = new Date(dateString);
+  
+        // if (isNaN(date.getTime())) {
+        //     return "Invalid Date";
+        // }
+  
+        const parts = dateString.split(" ");
+        if (parts.length >= 3) {
+            return `${parts[0]} ${parts[1]} ${parts[2]}`;
+        } else {
+            return "Invalid Date";
+        }
+    }
+
+    function checkEligibility(ContractExpirationDate)
+    {
+        var contractExpirationDate = new Date(ContractExpirationDate);
+        var currentDate = new Date();
+
+        if (currentDate <= contractExpirationDate) {
+            $("input[name='upgradeStat']").val('No');
+        } else {
+            $("input[name='upgradeStat']").val('Yes');
+        }
+    }
+
+
+
+
+
+
+    $('.new-device').on('click', function (e) {
+        e.preventDefault();
+
+
+        const categoryId = $(this).attr("data-term");
+
+        $(".new-device-popup").show().addClass('modal-open');
+        $('.pop-up-content-wrap').html('<div class="loading">Loading...</div>');
+
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'get_category_logo',
+                categoryId: categoryId
+            },
+            success: function (response) {
+
+                //console.log(response);
+
+
+                if (response) {
+
+
+                    $('.pop-up-content-wrap').html(response);
+                    // $(".new-device-popup").show().addClass('modal-open');
+                } else {
+
+                    alert("No content found for this category.");
+                }
+            },
+            error: function (xhr, status, error) {
+
+                console.error("AJAX error:", status, error);
+                alert("There was an error loading the content.");
+            }
+        });
+    });
+
+
+
+
+    //toggle the component with class accordion_body
+    $(".accordion_head").click(function () {
+        if ($('.accordion_body').is(':visible')) {
+            $(".accordion_body").slideUp(300);
+            $(".plusminus").text('+');
+        }
+        if ($(this).next(".accordion_body").is(':visible')) {
+
+            $(this).next(".accordion_body").slideUp(300);
+            $(this).parent().removeClass('acc_loaded');
+            $(this).children(".plusminus").text('+');
+        } else {
+            //$(this).parent().find('.fluid-loader-container').show();
+            $(this).next(".accordion_body").slideDown(300);
+            $(this).children(".plusminus").text('-');
+        }
+    });
+
+    /*
+    *
+    */
+    setTimeout(() => {
+        updateEligible();
+    }, 100);
+    function updateEligible() {
+        var eligibleToUpgrade = $("#eligibleToUpgrade").val();
+        eligibleToUpgrade = $.trim(eligibleToUpgrade);
+
+        if (eligibleToUpgrade != null && eligibleToUpgrade != '') {
+
+            $('.elegible_to_upgrade_lost_device select').val(eligibleToUpgrade)[0].dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+
+
+
+    }
+    /*
+    *Added to cart Message
+    */
+    $(document.body).on('added_to_cart', function () {
+        window.location.href = "/cart";
+       toastr.success('Product has been added to cart');
+    });
+
+   
+    // Toastr options (optional, customize as needed)
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-bottom-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
+    /*
+    *Added to cart Message End
+    */
+    setTimeout(() => {
+        if ($('.wc-block-checkout__no-payment-methods-notice').length > 0) {
+            $('.wc-block-checkout__no-payment-methods-notice').closest('fieldset').hide();
+        }
+    }, 1000);
+
+    $(".new-device-popup").hide();
+    $(".upgrade-device-popup").hide();
+
+    $(".new-device").click(function () {
+        $(".new-device-popup").show();
+        $(".new-device-popup").addClass('modal-open');
+    });
+
+    $(".upgrade-device").click(function () {
+        $(".upgrade-device-popup").show();
+        $(".upgrade-device-popup").addClass('modal-open');
+    });
+    $(".close-btn, .bg-overlay").click(function () {
+        $(".new-device-popup").hide();
+        $(".new-device-popup").removeClass('modal-open');
+
+        $(".upgrade-device-popup").hide();
+        $(".upgrade-device-popup").removeClass('modal-open');
+    });
+
+
+
+    var loader = jQuery(".edgtf-smooth-transition-loader");
+    jQuery('div.reporting  a').attr("href", "javascript:void(0)");
+    jQuery('div.reporting  a').attr("target", "");
+
+
+
+
+    jQuery('div.reporting a').click(function () {
+        //loader.show();
+        jQuery.ajax({
+            type: "post",
+            url: ajaxurl,
+            data: {
+                action: 'create_secure_channel'
+            },
+            success: function (response) {
+                var result = jQuery.parseJSON(response);
+                if (result.BackendApiKey.length > 0 && result.FrontendApiKey.length > 0) {
+                    // console.log(result.BackendApiKey);
+                    // console.log(result.FrontendApiKey);
+                    // console.log(result.old_hash_key);
+                    // console.log(result.session_id);
+                    // console.log(result.oldhashcreated);
+                    var ezwimWindow = window.open('', '_blank');
+                    jQuery.ajax({
+                        type: "post",
+                        url: ajaxurl,
+                        data: {
+                            action: 'get_reporting_pass_through_url'
+                        },
+                        //async: false,
+                        success: function (response) {
+                            var result = jQuery.parseJSON(response);
+                            console.log(result);
+                            if (result[0] && result[0] != '') {
+                                //let newTab = window.open();
+                                //newTab.location.href = result[0];
+                                //window . open(result[0], '_blank');
+                                //window.location.href = result[0];
+                                ezwimWindow.location.href = result[0];
+                                // var win = window.open(result[0], '_blank');
+
+                            }
+                            loader.hide();
+
+                        },
+                        error: function (err) {
+                            console.log(err);
+                            loader.hide();
+
+                        }
+                    });
+
+
+                }
+                //loader.hide();
+
+
+            },
+            error: function (err) {
+                console.log(err);
+                loader.hide();
+
+            }
+        });
+    });
+
+
+
+
+
+
+
+    $('.employee-details-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_p0ub8').val();
+
+        //console.log(email);
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $("#field_qh4icy24112").val(data.FirstName);
+                    $("#field_ocfup1122").val(data.LastName);
+
+                    $("#field_nw3ks").val(data.ManagerFirstName);
+                    $("#field_kb9fq").val(data.ManagerLastName);
+                    $("#field_21zih").val(data.ManagerEmailId);
+
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_nctb1");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("#field_wiuew").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("#field_q4gxy").val(firstValidDeviceModel);
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $("#field_stj24").val(firstValidSubscriptionStatus);
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_42x5p").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_42x5p").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $("#field_wiuew").val(WirelessCarrier[index]);
+        $("#field_q4gxy").val(DeviceModel[index]);
+        $("#field_stj24").val(CarrierStatus[index]);
+
+    });
+
+
+    $('.enroll-personal-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_tqbxh443').val();
+
+        //console.log(email);
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $("#field_qh4icy2411543").val(data.FirstName);
+                    $("#field_ocfup11443").val(data.LastName);
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_nctb1443");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $('.change-cost-centre-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_tqbxh442').val();
+
+        //console.log(email);
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    // Fill form fields
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    $("#field_qh4icy2411542").val(data.FirstName);
+                    $("#field_ocfup11442").val(data.LastName);
+
+                    //$("#field_823e8a").val(data.CostCentre);
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_2jorm");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m342");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("#field_wiuew342").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("#field_xr2fm").val(firstValidDeviceModel);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $("#field_823e8a").val(firstValidLosCostCentre);
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $("#field_schhk").val(firstValidSubscriptionStatus);
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_hysmw").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m342', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_hysmw").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $("#field_wiuew342").val(WirelessCarrier[index]);
+        $("#field_xr2fm").val(DeviceModel[index]);
+        $("#field_schhk").val(CarrierStatus[index]);
+        $("#field_823e8a").val(losCostCentre[index]);
+
+    });
+	
+	$(document).on('keyup', '#field_ygbd7', function () {
+		
+		 let email = $(this).val();
+        console.log(email);   
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'form_get_data',
+                email: email
+            },
+            success: function (response) {
+					var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest2').show();
+                    }else{
+
+                        $('.showUpgradeRequest2').hide();
+                    }
+            },
+            error: function () {
+                console.error("Error fetching data");
+            }
+        });
+	});
+    $('.cancel-wireless-contract-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        //const mobile = $('#field_uqo6m35').val();
+        const email = $('.user_email input').val();
+        //console.log(email);
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+                    //$(".los_cost_centre input").val(data.CostCentre);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+
+                    let contractExpirationDates = getFirstNonEmptyValue(data.ContractExpirationDate);
+                    let firstContractExpirationDate = contractExpirationDates || "Yes";
+                    $(".upgrade_eligible_date input").val(firstContractExpirationDate);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m35");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_mib3l");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_5tfnt").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','ContractExpirationDate','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m35', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_5tfnt").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+
+        var ContractExpirationDate = parseOtherData.ContractExpirationDate.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name input").val(WirelessCarrier[index]);
+        $(".device_model input").val(DeviceModel[index]);
+        $(".subscription_status input").val(CarrierStatus[index]);
+
+        $(".los_cost_centre input").val(losCostCentre[index]);
+
+        if (ContractExpirationDate[index] != ' ') {
+            var contractDateWithoutTime = convertToDateOnlyOriginalFormat(ContractExpirationDate[index]);
+
+            if (contractDateWithoutTime != 'Invalid Date') {                
+                $(".upgrade_eligible_date input").val(contractDateWithoutTime);
+            } else {
+                $(".upgrade_eligible_date input").val('Yes');
+            }
+
+        } else {
+            $(".upgrade_eligible_date input").val('Yes');
+        }
+
+
+    });
+
+
+    $(document).on('keyup', '.current_cost_center .chosen-search-input', function () {
+
+        let text = $(this).val();
+        console.log(text);
+        let select = $(".current_cost_center select");
+
+        //select.append('<option value="">Search Cost Centre...</option>');
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'get_cost_centres',
+                text: text
+            },
+            success: function (response) {
+                let select_html = "";
+                if (response.length > 0) {
+                    for (let i = 0; i < response.length; i++) {
+                        let costcentre_ = response[i].CostCentre;
+                        select_html += '<option value="' + response[i].CostCentre + '">' + response[i].CostCentre + '</option>';
+                    }
+                } else {
+                    select_html += '<option value="">No Cost Centre Found..</option>';
+                }
+
+                select.html(select_html);
+                $(".chosen-search-input").focus();
+            },
+            error: function () {
+                console.error("Error fetching data");
+            },
+            complete: function () {
+
+                let searchInputValue = $('.current_cost_center .chosen-search-input').val();
+                select.trigger("chosen:updated");
+                $('.current_cost_center .chosen-search-input').val(searchInputValue);
+            }
+        });
+    });
+    $('.current_cost_center select').chosen({
+        allow_single_deselect: true,
+        no_results_text: "Searching...",
+        placeholder_text_single: 'Select Cost Centre...'
+    });
+
+    $(document).on('keyup', '.search_cost_center .chosen-search-input', function () {
+
+        let text = $(this).val();
+        console.log(text);
+        let select = $(".search_cost_center select");
+
+        //select.append('<option value="">Search Cost Centre...</option>');
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+
+            dataType: 'json',
+            data: {
+                action: 'get_cost_centres',
+                text: text
+            },
+            success: function (response) {
+                let select_html = "";
+                if (response.length > 0) {
+                    for (let i = 0; i < response.length; i++) {
+                        let costcentre_ = response[i].CostCentre;
+                        select_html += '<option value="' + response[i].CostCentre + '">' + response[i].CostCentre + '</option>';
+                    }
+                } else {
+                    select_html += '<option value="">No Cost Centre Found..</option>';
+                }
+
+                select.html(select_html);
+                //select.trigger("chosen:updated");
+                $(".chosen-search-input").focus();
+            },
+            error: function () {
+                console.error("Error fetching data");
+            },
+            complete: function () {
+                // Hide the loader after the AJAX request completes
+                //$('#loader').hide();
+                // Preserve the current search input value
+                let searchInputValue = $('.search_cost_center .chosen-search-input').val();
+
+                // Manually trigger the Chosen refresh without resetting the search input text
+                select.trigger("chosen:updated");
+
+                // Reapply the preserved search input text
+                $('.search_cost_center .chosen-search-input').val(searchInputValue);
+            }
+        });
+    });
+    $('.search_cost_center select').chosen({
+        allow_single_deselect: true,
+        no_results_text: "Searching...",
+        placeholder_text_single: 'Select Cost Centre...'
+    });
+
+
+    $('.return-device-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_tqbxh44333').val();
+
+
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $("#field_qh4icy241154333").val(data.FirstName);
+                    $("#field_ocfup1144333").val(data.LastName);
+
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $('.transfer-coorp-to-personal-device-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_tqbxh4433').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $("#field_qh4icy24115433").val(data.FirstName);
+                    $("#field_ocfup114433").val(data.LastName);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("#field_wiuew3433").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $("#field_dj3ub").val(firstValidDeviceModel);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+                    
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m3433");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_i3piv").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+
+
+    $(document).on('change', '#field_uqo6m3433', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_i3piv").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $("#field_wiuew3433").val(WirelessCarrier[index]);
+        $("#field_dj3ub").val(DeviceModel[index]);
+        $("#field_2ov21").val(CarrierStatus[index]);
+        $(".los_cost_centre input").val(losCostCentre[index]);
+
+    });
+    $('.transfer-personal-to-coorp-device-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('#field_tqbxh44334').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    // Fill form fields
+                    $("#field_qh4icy241154334").val(data.FirstName);
+                    $("#field_ocfup1144334").val(data.LastName);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("#field_wiuew34333").val(firstValidCarrier);
+
+
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m34333");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_i3piv2").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m34333', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_i3piv2").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $("#field_wiuew34333").val(WirelessCarrier[index]);
+
+
+
+    });
+
+    $('.temporary-suspension-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    // Fill form fields
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m32");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_62fgi").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m32', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_62fgi").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name input").val(WirelessCarrier[index]);
+        $(".device_model input").val(DeviceModel[index]);
+        $(".subscription_status input").val(CarrierStatus[index]);
+        $(".los_cost_centre input").val(losCostCentre[index]);
+
+    });
+
+
+    $('.unsuspend-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m3");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_5x800").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m3', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_5x800").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name input").val(WirelessCarrier[index]);
+        $(".device_model input").val(DeviceModel[index]);
+        $(".subscription_status input").val(CarrierStatus[index]);
+
+    });
+
+
+    $('.change-my-mobile-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m3432");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_isusu").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m3432', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_isusu").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name input").val(WirelessCarrier[index]);
+        $(".device_model input").val(DeviceModel[index]);
+        $(".subscription_status input").val(CarrierStatus[index]);
+
+    });
+
+    $('.replace-sim-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+                    //$(".los_cost_centre input").val(data.CostCentre);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_h803a2");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+
+                    $("#field_v2s1m2").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $('.activate-existing-device-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+
+                    $(".manager_fname input").val(data.ManagerFirstName);
+                    $(".manager_lname input").val(data.ManagerLastName);
+                    $(".manager_email input").val(data.ManagerEmailId);
+                    //$(".los_cost_centre input").val(data.CostCentre);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_h803a");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+
+                    $("#field_v2s1m2").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $('.activate-existing-device-form-second').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email_second input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest2').show();
+                    }else{
+
+                        $('.showUpgradeRequest2').hide();
+                    }
+                    // Fill form fields
+                    $("#field_2073l").val(data.FirstName);
+                    $("#field_a9dll").val(data.LastName);
+
+                    $(".manager_fname_second input").val(data.ManagerFirstName);
+                    $(".manager_lname_second input").val(data.ManagerLastName);
+                    $(".manager_email_second input").val(data.ManagerEmailId);
+                    //$(".los_cost_centre input").val(data.CostCentre);
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $("#field_rhb1e").val(firstValidLosCostCentre);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $("#field_f5e6x").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_mzi8n");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+
+                    $("#field_v2s1m2").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+
+    $('.reassign-first-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest').show();
+                    }else{
+
+                        $('.showUpgradeRequest').hide();
+                    }
+                    
+                    // Fill form fields
+                    $(".first_name input").val(data.FirstName);
+                    $(".last_name input").val(data.LastName);
+                    //$(".los_cost_centre input").val(data.CostCentre);
+
+
+                    let losCostCentres = getFirstNonEmptyValue(data.LOSCostCentre);
+                    let firstValidLosCostCentre = losCostCentres || "No Cost Centre Available";
+                    $(".los_cost_centre input").val(firstValidLosCostCentre);
+
+                    // Ppulate carrier  with first valid value
+                    let carriers = getFirstNonEmptyValue(data.WirelessCarrier);
+                    let firstValidCarrier = carriers || "No Carrier Available";
+                    $(".carrier_name input").val(firstValidCarrier);
+
+                    // poulate device model with first valid value
+                    let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
+                    let firstValidDeviceModel = deviceModels || "No Device Model Available";
+                    $(".device_model input").val(firstValidDeviceModel);
+
+                    // Populate the Wireless Mobile Number dropdown
+                    let subscriptionDropdown = $("#field_uqo6m34");
+                    subscriptionDropdown.empty(); // Clear existing options
+
+                    let subscriptionNumbers = data.SubscriptionNumber.split(",");
+                    //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
+
+                    subscriptionNumbers.forEach(function (number) {
+                        subscriptionDropdown.append(`<option value="${number.trim()}">${number.trim()}</option>`);
+                    });
+
+                    // Populate Subscription status with first valid value
+                    let subscriptionStatus = getFirstNonEmptyValue(data.CarrierStatus);
+                    let firstValidSubscriptionStatus = subscriptionStatus || "";
+                    $(".subscription_status input").val(firstValidSubscriptionStatus);
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_mib3l");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+                    // Populate the hidden field that help to populate other fields in change event (Wireless Mobile Number)
+                    $("#field_wurdm").val(JSON.stringify(filterJSON(data, ['WirelessCarrier', 'DeviceModel', 'CarrierStatus','LOSCostCentre'])));
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '#field_uqo6m34', function () {
+        var subscriptionNumber = $(this).val();
+        var index = $(this).find('option:selected').index();
+        var otherData = $("#field_wurdm").val();
+        var parseOtherData = JSON.parse(otherData);
+        var CarrierStatus = parseOtherData.CarrierStatus.split(",");
+        var WirelessCarrier = parseOtherData.WirelessCarrier.split(",");
+        var DeviceModel = parseOtherData.DeviceModel.split(",");
+        var losCostCentre = parseOtherData.LOSCostCentre.split(",");
+        console.log(DeviceModel);
+        //console.log(index);
+
+        // now update relative fields
+        $(".carrier_name input").val(WirelessCarrier[index]);
+        $(".device_model input").val(DeviceModel[index]);
+        $(".subscription_status input").val(CarrierStatus[index]);
+        $(".los_cost_centre input").val(losCostCentre[index]);
+
+    });
+
+    $('.reassign-second-form').click(function (e) {
+        e.preventDefault();
+        // Collect data
+        const email = $('.assign_user_email input').val();
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data',
+                email
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    var data = response.data;
+
+                    if ($.isEmptyObject(data) || Object.values(data).every(value => value === "")) {
+                        console.log("Response data is blank.");
+                        $('.showUpgradeRequest2').show();
+                    }else{
+
+                        $('.showUpgradeRequest2').hide();
+                    }
+                    // Fill form fields
+                    $(".assign_first_name input").val(data.FirstName);
+                    $(".assign_last_name input").val(data.LastName);
+
+
+                    $(".assign_manager_fname input").val(data.ManagerFirstName);
+                    $(".assign_manager_lname input").val(data.ManagerLastName);
+                    $(".assign_manager_email input").val(data.ManagerEmailId);
+                    $(".assign_manager_cost_centre input").val(data.CostCentre);
+
+
+                    // Populate cost center dropdown
+                    let costCentreDropdown = $("#field_mib3l");
+                    costCentreDropdown.empty(); // Clear existing options
+
+                  
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    $(document).on('change', '.activate_car', function () {
+        const carrier = $('#field_fvpr1').val();
+        var device_type = $('#field_i7p4x').val();
+
+
+
+        console.log(carrier);
+        console.log(device_type);
+
+
+        $.ajax({
+            url: ajaxurl,
+            type: 'POST',
+            data: {
+                action: 'form_get_data_with_carrier',
+                carrier
+            },
+            success: function (response) {
+                //console.log(response.data);
+
+                if (response.success) {
+                    //var data = response.data;
+
+                    var deviceType = device_type;
+
+
+                    var tcoPrice = [];
+                    $.each(response.data, function (index, item) {
+                        if (item.DeviceType === deviceType) {
+                            tcoPrice.push(item.TcoPrice);
+                        }
+                    });
+                    //console.log('TcoPrice for ' + deviceType + ':', tcoPrice[0]);
+                    $('#field_g54q3').val(parseFloat(tcoPrice[0]).toFixed(2));
+                    //console.log('TcoPrice for ' + deviceType + ':', tcoPrice);
+
+
+
+
+                }
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+
+        // // now update relative fields
+        // $(".carrier_name input").val(WirelessCarrier[index]);
+        // $(".device_model input").val(DeviceModel[index]);
+        // $(".subscription_status input").val(CarrierStatus[index]);
+
+    });
+
+    $(document).on('change', '.change_status', function() {
+        var selectedValue = $(this).val();
+        var ticketId = $(this).data('id');
+        var selectElement = $(this); // Store the select element for later use
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: 'You are about to change the status to: ' + selectedValue,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Confirm',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // User confirmed, proceed with AJAX request
+                $.ajax({
+                    url: ajaxurl, // WordPress AJAX handler
+                    type: 'POST',
+                    data: {
+                        action: 'ticket_approve_and_reject', // Your WordPress action hook
+                        ticket_id: ticketId,
+                        status: selectedValue,
+                    },
+                    success: function(response) {
+                        console.log('Update successful:', response);
+                        selectedValue = selectedValue.charAt(0).toUpperCase() + selectedValue.slice(1);
+                        selectElement.hide().after(selectedValue); // Hide the select element
+                        Swal.fire(
+                            'Success!',
+                            'Status has been updated.',
+                            'success'
+                        );
+                    },
+                    error: function(errorThrown) {
+                        console.log('Update failed:', errorThrown);
+                        Swal.fire(
+                            'Error!',
+                            'Something went wrong. Changes not saved.',
+                            'error'
+                        );
+                        // Optionally revert the select box to its previous value on error
+                        var previousValue = $selectElement.data('previous-value');
+                        if (previousValue) {
+                            $selectElement.val(previousValue);
+                        }
+                    }
+                });
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+                // User cancelled, show "changes not done" message
+                Swal.fire(
+                    'Cancelled',
+                    'Changes were not applied.',
+                    'info'
+                );
+                // Optionally revert the select box to its previous value
+                var previousValue = $selectElement.data('previous-value');
+                if (previousValue) {
+                    $selectElement.val(previousValue);
+                }
+            }
+        });
+
+        // Store the current value as the previous value for potential rollback
+        $(this).data('previous-value', $(this).val());
+    });
+
+
+
+
+});
+

@@ -11,48 +11,19 @@ async function updateText() {
   $(".fs_thread_name").text("Request Details");
 }
 jQuery(document).ready(function () {
+	
   //replace sim form
   //field_35yo6 field_8noej
 
-
-  function checkEDRFields() {
-      let hasValue = false;
-
-      $("[id^='field_edr']").each(function () {
-          if ($(this).val().length > 0) {
-              hasValue = true;
-              return false; // break loop
-          }
-      });
-
-      $(".showTDRerror").toggle(!hasValue);
-  }
-
-  checkEDRFields();
-
   var serviceType = $("#field_jq1th").val();
-  // if (serviceType === "Smartphone Voice+Data") {
-  //   $("#frm_field_845_container").show();
-  //   $("#frm_field_848_container").show();
-  // } else {
-  //   $("#frm_field_845_container").hide();
-  //   $("#frm_field_848_container").hide(); 
-  // }
-
-   if (serviceType === "Smartphone Voice+Data" ||  serviceType === "Mobile voice/data") {
+  if (serviceType === "Smartphone Voice+Data" ||  serviceType === "Mobile voice/data") {
     $("#frm_field_845_container").show();
     $("#frm_field_848_container").show();
   } else {
     $("#frm_field_845_container").hide();
     $("#frm_field_848_container").hide(); 
   }
-   if (serviceType === "Data Only") {
-      $("#frm_field_1044_container").show();
-    }else {
-      $("#frm_field_1044_container").hide();
-    }
-
-      if (serviceType === "Data Only") {
+    if (serviceType === "Data Only") {
       $("#frm_field_1047_container").show();
     }else {
       $("#frm_field_1047_container").hide();
@@ -69,7 +40,62 @@ jQuery(document).ready(function () {
     console.log(userRole);
   }
 
-  //$(".showTDRerror").hide();
+  function checkEDRFields() {
+      let hasValue = false;
+      $("#field_kucjq").hide();
+      $(".tmsp_county_hidden").hide();
+      
+
+      $("[id^='field_edr']").each(function () {
+          if ($(this).val().length > 0) {
+              hasValue = true;
+              return false; // break loop
+          }
+      });
+
+      var formID = $("[name='form_id']").val();
+    
+
+      if(formID == "24" || formID == "13"){
+        
+        if(formID == "24"){
+          
+          var subType = $("#field_kucjq").val();
+
+            if ((subType < 1 || subType > 6) && subType != 0) {
+
+               $('p.joberror').show();
+               $(".ibtr_submit").hide();
+               $(".showTDRerror").hide();
+             
+            }else{
+
+               $(".showTDRerror").toggle(!hasValue);
+               $(".ibtr_submit").show();
+               $('p.joberror').hide();
+            }
+        }else if(formID == "13"){
+
+           let country = false;
+
+          country = $(".tmsp_county_hidden > input").val();
+
+          if(country == 'Japan'){
+            $(".showTDRerror").hide();
+          }else{
+            $(".showTDRerror").toggle(!hasValue);
+          }
+        }
+      }else{
+        $(".showTDRerror").toggle(!hasValue);
+      }
+
+      
+  }
+
+  checkEDRFields();
+
+
 
   updateText();
 
@@ -239,8 +265,8 @@ jQuery(document).ready(function () {
           // Fill form fields
           //mask subscription number
 
+          //console.log("lookup data", data);
           
-
           if(searchBy == 'mobileNumber')
           {
             if (data.EmailAddress) 
@@ -440,7 +466,7 @@ jQuery(document).ready(function () {
                 "ContractExpirationDate",
                 "LOSCostCentre",
                 "SubscriptionCountry",
-				"Country",
+                "Country",
                 "BusinessJustification",
                 "SubscriptionType",
                 "ServiceType",
@@ -490,6 +516,7 @@ jQuery(document).ready(function () {
     var subscriptionNumber = $(this).val();
     var email = $("#field_tqbxh45").val();
     var index = $(this).find("option:selected").index();
+    //console.log(index);
     $.ajax({
       url: ajaxurl,
       type: "POST",
@@ -555,6 +582,7 @@ jQuery(document).ready(function () {
           // now update relative fields
           $("#field_limtw").val(WirelessCarrier[index1]);
           $("#field_wiuew3433").val(SubscriptionCountry[index1]);
+           $(".tmsp_county_hidden > input").val(SubscriptionCountry[index1]).trigger("input").trigger("change");
           // );
         }
       },
@@ -590,31 +618,21 @@ jQuery(document).ready(function () {
           $("#field_8kvef").val(WirelessCarrier[index]);
           $("#field_jq1th").val(ServiceType[index]);
           $("#field_a1ehs").val(SubscriptionCountry[index]);
-          // if (ServiceType[index] === "Smartphone Voice+Data") {
-          //  $("#frm_field_845_container").show();
-          //  $("#frm_field_848_container").show();
-          // } else {
-          //  $("#frm_field_845_container").hide();
-          //  $("#frm_field_848_container").hide();
-          // }
-
-           if (ServiceType[index] === "Smartphone Voice+Data" || ServiceType[index] === "Mobile voice/data") {
+          if (ServiceType[index] === "Smartphone Voice+Data" || ServiceType[index] === "Mobile voice/data") {
            $("#frm_field_845_container").show();
            $("#frm_field_848_container").show();
           } else {
            $("#frm_field_845_container").hide();
            $("#frm_field_848_container").hide();
           }
-          if (ServiceType[index] === "Data Only") {
-            $("#frm_field_1044_container").show();
-          } else {
-           $("#frm_field_1044_container").hide();
-          }
+
           if (ServiceType[index] === "Data Only") {
             $("#frm_field_1047_container").show();
           } else {
            $("#frm_field_1047_container").hide();
           }
+
+         
 
           // );
         }
@@ -1263,9 +1281,9 @@ jQuery(document).ready(function () {
             Object.values(data).every((value) => value === "")
           ) {
             console.log("Response data is blank.");
-            $(".showTDRerror").show();
+            $(".showTDRerror ").show();
           } else {
-            $(".showTDRerror").hide();
+            $(".showTDRerror ").hide();
           }
 
           // Fill form fields
@@ -1303,9 +1321,9 @@ jQuery(document).ready(function () {
           let firstValidCarrier = carriers || "No Carrier Available";
           $("#field_wiuew35").val(firstValidCarrier);
 
-          //populate first plan country
+          // //populate first plan country
           let plancountrycode = getFirstNonEmptyValue(data.Country);
-          console.log(plancountrycode);
+          // console.log(plancountrycode);
           let firstSubscriptionCountry =
             plancountrycode || "No Country Available";
           console.log(firstSubscriptionCountry, "firstSubscriptionCountry");
@@ -1353,7 +1371,6 @@ jQuery(document).ready(function () {
             cancelFormRole == "8" ||
             cancelFormRole == "8" ||
             cancelFormRole == "8" ||
-            cancelFormRole == "9" ||
             cancelFormRole == "Employees" ||
             cancelFormRole == "Employees" ||
             cancelFormRole == "Managers" ||
@@ -1808,10 +1825,9 @@ jQuery(document).ready(function () {
             console.log("Response data is blank.");
             $(".showTDRerror").show();
             $(".showUpgradeRequest").show();
-
           } else {
-            $(".showTDRerror").hide();
             $(".showUpgradeRequest").hide();
+            $(".showTDRerror").hide();
           }
           // Fill form fields
           $("#field_jc5c7_first").val(data.FirstName);
@@ -1824,6 +1840,26 @@ jQuery(document).ready(function () {
           $("#field_arbpx").val(data.ManagerJobLevel);
           $("#field_59p60").val(data.EmployeeId); //core id
           $("#field_kzj9g").val(data.EmployeeSubType); //job level
+		  var employeeSubtype = data.EmployeeSubType;
+		  // Check if the value is between 1 and 6 (inclusive)
+    if (employeeSubtype >= 1 && employeeSubtype <= 6) {
+        $('p.joberror').hide();
+        $(".ibtr_submit").show();
+    } else {
+        $('p.joberror').show();
+        $(".ibtr_submit").hide();
+        
+         // Clear fields
+        $("#field_jc5c7_first").val('');
+        $("#field_jc5c7_last").val('');
+        $("#field_2dvib").val('');
+        $("#field_sggdc").val('');
+        $("#field_arbpx").val('');
+        $("#field_59p60").val('');
+        $("#field_kzj9g").val('');
+        
+        return; 
+    }
           let eecompany = getFirstNonEmptyValue(data.EECompany);
           $("#field_8vcoi").val(eecompany);
           //get first service Type
@@ -1845,7 +1881,7 @@ jQuery(document).ready(function () {
           );
           let firstValidSubscriptionCountry =
             SubscriptionCountry || "No Subscription Country available";
-          $("#field_b1i41").val(firstValidSubscriptionCountry).trigger("input").trigger("change");
+          $("#field_b1i41").val(firstValidSubscriptionCountry);
 
           // Populate the subscription type dropdown
           let subscriptionTypeDropdown = $("#field_rln0s");
@@ -1900,7 +1936,6 @@ jQuery(document).ready(function () {
             formRoles[1] == "13" ||
             formRoles[0] == "8" ||
             formRoles[1] == "8" ||
-            formRoles[1] == "9" ||
             formRoles[0] == "employee" ||
             formRoles[1] == "employee" ||
             formRoles[0] == "manager" ||
@@ -2041,7 +2076,7 @@ jQuery(document).ready(function () {
   });
   //new device
   $(".purchase-device-service-form").click(function (e) {
-   
+     
     $(".frm_final_submit").show();
     e.preventDefault();
     // Collect data
@@ -2063,11 +2098,15 @@ jQuery(document).ready(function () {
             Object.values(data).every((value) => value === "")
           ) {
             console.log("Response data is blank.");
+         
+
+           // jQuery('#field_tqbxh443342_label').after('<span class="frm_required blank_api_data"> Unable to find this user, please enter a different email.</span>');
+            $(".showTDRerror").show();
+
             $(".showUpgradeRequest").show();
-             $(".showTDRerror").show();
           } else {
             $(".showUpgradeRequest").hide();
-             $(".showTDRerror").hide();
+            $(".showTDRerror").hide();
           }
 
           // Fill form fields
@@ -2251,7 +2290,7 @@ jQuery(document).ready(function () {
             $(".showTDRerror").show();
             $(".frm_final_submit").hide();
           } else {
-           // $(".showTDRerror").hide();
+            //$(".showTDRerror").hide();
             $(".frm_final_submit").show();
             return true;
           }
@@ -2278,7 +2317,7 @@ jQuery(document).ready(function () {
   //Transfer your personal number to DXC request
   $(".transfer-to-corporate-service-form").click(function (e) {
     e.preventDefault();
-    //$(".showTDRerror").hide();
+   
     $(".frm_final_submit").show();
     // Collect data
     const email = $("#field_tqbxh443345").val();
@@ -2298,11 +2337,11 @@ jQuery(document).ready(function () {
             Object.values(data).every((value) => value === "")
           ) {
             console.log("Response data is blank.");
-            $(".showTDRerror").show();
-             $(".showUpgradeRequest").show();
+             $(".showTDRerror").show();
+            $(".showUpgradeRequest").show();
           } else {
-            $(".showTDRerror").hide();
-              $(".showUpgradeRequest").hide();
+            $(".showUpgradeRequest").hide();
+             $(".showTDRerror").hide();
           }
 
           // Fill form fields
@@ -2325,7 +2364,9 @@ jQuery(document).ready(function () {
 
           //EE company
           let eecompany = getFirstNonEmptyValue(data.EECompany);
+         
           let firstValidEECompany = eecompany || "No EE company Available";
+           //console.log("Welecome"+firstValidEECompany);
           $("#field_p5k15").val(firstValidEECompany);
 
           //manager information
@@ -2528,6 +2569,36 @@ jQuery(document).ready(function () {
           } else {
             $(".showTDRerror").hide();
           }
+
+        //plan country code
+
+          let plancountry = getFirstNonEmptyValue(data.Country);
+          let firstValidSubscriptionCountry = plancountry || "No Country Available";
+
+              if(firstValidSubscriptionCountry == 'Japan'){
+                $(".tmsp_county_hidden > input").val(firstValidSubscriptionCountry).trigger("input").trigger("change");
+
+                  $("#field_wiuew3433").val('');
+                  $("#field_qh4icy24115433").val('');
+                  $("#field_ocfup114433").val('');
+                  $("#field_fwuja").val('');
+                  $("#field_eyyq2").val('');
+                  $("#field_154gu").val('');
+                  $("#field_e8g0l").val('');
+                  $("#field_i7x2h").val('');
+                  $("#field_limtw").val('');
+                  $("#field_dj3ub").val('');
+                  $("#field_i3piv").val('');
+
+                   let subscriptionDropdown = $("#field_a0all");
+                    subscriptionDropdown.empty(); // Clear existing options
+            
+                return;
+              }
+
+          $("#field_wiuew3433").val(firstValidSubscriptionCountry).trigger("input").trigger("change");
+           $(".tmsp_county_hidden > input").val(firstValidSubscriptionCountry).trigger("input").trigger("change");
+
           // Fill form fields
           $("#field_qh4icy24115433").val(data.FirstName);
           $("#field_ocfup114433").val(data.LastName);
@@ -2542,7 +2613,7 @@ jQuery(document).ready(function () {
           //$("#field_ov8mg").val(data.EECompany);
           // let eecompany = getFirstNonEmptyValue(data.EECompany);
           // let firstValidEEcompany = eecompany || "No Company Available";
-          // $("#field_ov8mg").val(firstValidEEcompany).t;
+          // $("#field_ov8mg").val(firstValidEEcompany);
           //manager information
           $("#field_154gu").val(
             data.ManagerFirstName + " " + data.ManagerLastName
@@ -2555,13 +2626,7 @@ jQuery(document).ready(function () {
           let firstValidCarrier = carriers || "No Carrier Available";
           $("#field_limtw").val(firstValidCarrier);
 
-          //plan country code
-
-          let plancountry = getFirstNonEmptyValue(data.Country);
-          let firstValidSubscriptionCountry =
-            plancountry || "No Country Available";
-          $("#field_wiuew3433").val(firstValidSubscriptionCountry);
-          //.trigger("input").trigger("change");
+          
 
           // poulate device model with first valid value
           let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
@@ -2582,12 +2647,28 @@ jQuery(document).ready(function () {
           //subscriptionDropdown.append(`<option value="">Select a Subscription</option>`); // Default option
 
           // Create a Set from the array to automatically remove duplicates
-          const uniqueSubscriptions = [...new Set(subscriptionNumbers)];
-          uniqueSubscriptions.forEach(function (number) {
-            subscriptionDropdown.append(
-              `<option value="${number.trim()}">${number.trim()}</option>`
-            );
-          });
+          //const uniqueSubscriptions = [...new Set(subscriptionNumbers)];
+          // uniqueSubscriptions.forEach(function (number) {
+          //   subscriptionDropdown.append(
+          //     `<option value="${number.trim()}">${number.trim()}</option>`
+          //   );
+          // });
+
+              const isAdmin = $('body').hasClass('role_client_admin');
+
+              $.each([...new Set(subscriptionNumbers)], function (_, number) {
+                  const n = $.trim(number);
+
+                  const displayNumber = isAdmin
+                      ? n
+                      : 'XXXX' + n.slice(4);
+
+                  subscriptionDropdown.append(
+                      `<option value="${n}">${displayNumber}</option>`
+                  );
+              });
+
+
           // role wise change
           var transfer1FormRole = $("#field_bs0p5").val();
           // var cancelformRoles = cancelFormRole.split(",");
@@ -2598,7 +2679,6 @@ jQuery(document).ready(function () {
             transfer1FormRole == "8" ||
             transfer1FormRole == "8" ||
             transfer1FormRole == "8" ||
-            transfer1FormRole == "9" ||
             transfer1FormRole == "Employees" ||
             transfer1FormRole == "Employees" ||
             transfer1FormRole == "Managers" ||
@@ -2667,6 +2747,8 @@ jQuery(document).ready(function () {
 
     // now update relative fields
     $("#field_wiuew3433").val(WirelessCarrier[index]);
+    $(".tmsp_county_hidden > input").val(SubscriptionCountry[index]).trigger("input").trigger("change");
+
     $("#field_dj3ub").val(DeviceModel[index]);
     $("#field_2ov21").val(CarrierStatus[index]);
     $(".los_cost_centre input").val(losCostCentre[index]);
@@ -2854,7 +2936,7 @@ jQuery(document).ready(function () {
 
   //Reinstate mobile services request
   $(".unsuspend-form").click(function (e) {
-    //$(".showTDRerror").hide();
+    
     $(".frm_final_submit").show();
     e.preventDefault();
     // Collect data
@@ -2877,11 +2959,11 @@ jQuery(document).ready(function () {
             Object.values(data).every((value) => value === "")
           ) {
             console.log("Response data is blank.");
-            $(".showTDRerror").show();
+             $(".showTDRerror").show();
             $(".showUpgradeRequest").show();
           } else {
-            $(".showTDRerror").hide();
-            $(".showUpgradeRequest").hide();  
+            $(".showUpgradeRequest").hide();
+             $(".showTDRerror").hide();
           }
 
           // Fill form fields
@@ -3092,7 +3174,6 @@ jQuery(document).ready(function () {
             changeFormRole == "8" ||
             changeFormRole == "8" ||
             changeFormRole == "8" ||
-            changeFormRole == "9" ||
             changeFormRole == "Employees" ||
             changeFormRole == "Employees" ||
             changeFormRole == "Managers" ||
@@ -3324,13 +3405,7 @@ jQuery(document).ready(function () {
           //service type related changes
           //replace sim form
           //field_35yo6 field_8noej
-          // if (serviceType === "Smartphone Voice+Data") {
-          //   $("#frm_field_845_container").show();
-          //   $("#frm_field_848_container").show();
-          // } else {
-          //  $("#frm_field_845_container").hide();
-          //  $("#frm_field_848_container").hide();
-          // }
+          console.log(serviceType);
           if (serviceType === "Smartphone Voice+Data" || serviceType === "Mobile voice/data") {
               console.log(serviceType,"show both");
             $("#frm_field_845_container").show();
@@ -3339,19 +3414,13 @@ jQuery(document).ready(function () {
            $("#frm_field_845_container").hide();
            $("#frm_field_848_container").hide();
           }
-          
-          if (serviceType === "Data Only") {
-            $("#frm_field_1044_container").show();
-          } else {
-            $("#frm_field_1044_container").hide();
-          
-          }
           if (serviceType === "Data Only") {
             $("#frm_field_1047_container").show();
           } else {
             $("#frm_field_1047_container").hide();
           
           }
+         
 
           // poulate device model with first valid value
           let deviceModels = getFirstNonEmptyValue(data.DeviceModel);
@@ -3382,7 +3451,6 @@ jQuery(document).ready(function () {
             replaceFormRole == "8" ||
             replaceFormRole == "8" ||
             replaceFormRole == "8" ||
-            replaceFormRole == "9" ||
             replaceFormRole == "Employees" ||
             replaceFormRole == "Employees" ||
             replaceFormRole == "Managers" ||
@@ -3715,7 +3783,7 @@ jQuery(document).ready(function () {
     });
   });
 
-  //new employee name
+  // //new employee name
   // $(".activate-existing-device-form-increase-data").click(function (e) {
   //   //alert('ee');
   //   e.preventDefault();
@@ -3852,7 +3920,6 @@ jQuery(document).ready(function () {
           if (
             increaseFormRole == "13" ||
             increaseFormRole == "8" ||
-            increaseFormRole == "9" ||
             increaseFormRole == "Employees" ||
             increaseFormRole == "Managers"
           ) {
@@ -4049,7 +4116,6 @@ jQuery(document).ready(function () {
           if (
             ExistingFormRole == "13" ||
             ExistingFormRole == "8" ||
-            ExistingFormRole == "9" ||
             ExistingFormRole == "Employees" ||
             ExistingFormRole == "Managers"
           ) {

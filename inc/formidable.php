@@ -2,22 +2,24 @@
 add_filter('frm_setup_new_fields_vars', 'populate_formidable_field_from_db', 10, 2);
 function populate_formidable_field_from_db($field_options, $field)
 {
+    // echo '<pre>';
+    //     print_r($field_options);
+    // echo '</pre>';
 
     $current_user = wp_get_current_user();
     $uemail = $current_user->user_email;
     //$result = lookup_api(['EmailAddress' => $uemail]);
     $data = ['EmailAddress' => $uemail, 'PhoneNumber' => '', 'IsPhonenumber' => '0'];
-
     static $api_response = null;
     if ($api_response === null) {
-        
-         //$api_response = formGetData($data);
+        //$api_response = formGetData($data);
         if($field_options['form_id'] == 16 || $field_options['form_id'] == 13 || $field_options['form_id'] == 12 ){
            $api_response = formGetNewData($data);
         }
         else{
             $api_response = formGetData($data);
         }   
+       
 
         if (is_wp_error($api_response)) {
             return $api_response;
@@ -38,8 +40,7 @@ function populate_formidable_field_from_db($field_options, $field)
     $ContractExpirationDate = explode(',', $api_response['data']['ContractExpirationDate']);
     $Segmentation = explode(',', $api_response['data']['Segmentation']);
 	$EEcompany = explode(',', $api_response['data']['EECompany']);
-	//$SubCountry = explode(',',$api_response['data']['SubscriptionCountry']);
-    if($field_options['form_id'] == 16 || $field_options['form_id'] == 13 || $field_options['form_id'] == 12 ){
+     if($field_options['form_id'] == 16 || $field_options['form_id'] == 13 || $field_options['form_id'] == 12 ){
          $SubCountry = explode(',',$api_response['data']['Country']);
      }   
      else
@@ -47,7 +48,6 @@ function populate_formidable_field_from_db($field_options, $field)
          $SubCountry = explode(',',$api_response['data']['SubscriptionCountry']);
      }
 	
-
     
     /*
      *
@@ -59,9 +59,10 @@ function populate_formidable_field_from_db($field_options, $field)
     $service_type_fst_index = array_keys($clean_service_types)[0];
 
     $result = $api_response['data'];
-    // print "<pre>";
-    // print_r($result);   
-    // print "</pre>";
+
+    //  echo '<pre>';
+    //           print_r($result);
+    //          echo '</pre>';
 
     if ($field->form_id == 3) {
         //Fname
@@ -240,18 +241,6 @@ function populate_formidable_field_from_db($field_options, $field)
     }
 
     if ($field->form_id == 6) {
-
-        //First Name
-        if ($field->id == 85) {
-            $field_options['value'] = $result['FirstName'];
-        }
-        //Last Name
-        if ($field->id == 86) {
-            $field_options['value'] = $result['LastName'];
-        }
-        if ($field->id == 1066) {
-            $field_options['value'] = $result['EmailAddress'];
-        }
         //CostCenter
         if ($field->id == 731) {
 
@@ -473,6 +462,12 @@ add_action('frm_success_action', 'handle_form_success', 30, 5);
 
 function handle_form_success($conf_method, $form, $form_options, $entry_id, $extra_args)
 {
+
+
+//    print "<pre>";
+//    print_r($form);
+//    print "</pre>";
+//    die("I am  here");
     global $wpdb;
 
     $sql = "Select * from wp_fs_tickets as wft
@@ -517,7 +512,6 @@ function handle_form_success($conf_method, $form, $form_options, $entry_id, $ext
         'cf_do_you_need_a_sim' => 'u_sim_needed',
         'cf_esim_sim' => 'u_sim_type',
         'cf_sim_card_type' => 'u_sim_type',
-        'cf_sim_needed' => 'u_sim_type',
         'cf_imei' => 'u_imei',
         'cf_physical_imei' => 'u_imei',
         'cf_eid' => 'u_eid',
@@ -708,21 +702,23 @@ function handle_form_success($conf_method, $form, $form_options, $entry_id, $ext
         $data["insert"]["u_requester_email"] = $recepientEmail;
     }
 
-    if($form->id == 12)
-    {
-        $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_secondary_email"], 'PhoneNumber' => '', 'IsPhonenumber' => '0']);
+    if($form->id == 12){
+
+
+    // print "<pre>";
+    // print_r($data["insert"]);
+    // print "</pre>";
+    // die("I am  here");
+     $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_secondary_email"], 'PhoneNumber' => '', 'IsPhonenumber' => '0']);
+        
     } 
-    else
-    {
-        $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"], 'PhoneNumber' => '', 'IsPhonenumber' => '0']);
+    else{
+         $lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"], 'PhoneNumber' => '', 'IsPhonenumber' => '0']);
     }  
 
-
-    //$lookupApiData = lookup_api(['EmailAddress' => $data["insert"]["u_employee_email"], 'PhoneNumber' => '', 'IsPhonenumber' => '0']);
+   
 
     $data["insert"]["u_employee_id"] = $lookupApiData['data']['EmployeeId'];
-
-
 
     if (empty($data["insert"]["u_approver_name"])) {
         $data["insert"]["u_approver_name"] = $lookupApiData['data']['ManagerFirstName'] . ' ' . $lookupApiData['data']['ManagerLastName'];
@@ -796,8 +792,6 @@ function insert_fs_meta($object_type, $object_id, $meta_key, $meta_value)
 
     return $wpdb->insert_id;
 }
-
-
 add_action('wp_ajax_form_get_new_data', 'formGetNewData');
 function formGetNewData($data = [])
 {
@@ -985,6 +979,7 @@ function formGetLookupData($data = [])
 
 }
 
+
 add_action('wp_ajax_form_get_lookup_new_data', 'formGetLookupNewData');
 function formGetLookupNewData($data = [])
 {
@@ -1049,8 +1044,6 @@ function formGetLookupNewData($data = [])
 /*
  *
  */
-
-
 add_shortcode('ticket_id', 'ticket_id_shortcode');
 function ticket_id_shortcode($atts)
 {

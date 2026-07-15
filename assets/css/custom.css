@@ -8,6 +8,14 @@ button.el-button.fs_create_ticket_btn {
   display: none !important;
 }
 
+.joberror{
+	font-weight:400 !important;
+	color: red !important;
+}
+.joberror a {
+	font-weight:500 !important;
+	color: blue !important;
+}
 
 .wc-block-components-totals-shipping-address-summary {
   display: none !important;
@@ -1230,7 +1238,3 @@ div#myrequests_wrapper .dt-layout-cell.dt-layout-full {
     width: 100% !important;
 }
 
-.japan_mexico_error,
-.japan_mexico_error p{
-	font-size:16px;
-}

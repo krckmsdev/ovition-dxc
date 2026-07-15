@@ -23,11 +23,12 @@ function my_enqueue_scripts()
     /***Minified Bundle File***/
     //wp_enqueue_script('custom-script',ASSETS . '/js/dist/bundle.min.js',array('jquery'),'1.0',true);
     /***Development File***/
-    wp_enqueue_script('custom-script', ASSETS . '/js/custom.js', array('jquery'), '1.10', true);
+    wp_enqueue_script('custom-script', ASSETS . '/js/custom.js', array('jquery'), '1.9.101', true);
     add_filter('script_loader_tag', function ($tag, $handle) {
         if ('custom-script' === $handle) {
             // Adding the type="module" to the script tag
-            return str_replace('type="text/javascript"', 'type="module"', $tag);
+            $src = ASSETS . '/js/custom.js';
+            return '<script type="module" src="' . esc_url($src) . '"></script>';
         }
         return $tag;
     }, 10, 2);

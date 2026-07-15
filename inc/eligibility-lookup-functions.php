@@ -142,31 +142,16 @@ function eligibility_lookup()
     $uemail = $current_user->user_email;
     $role = $current_user->roles;
     $result = lookup_api_new(['EmailAddress' => $uemail, "PhoneNumber" => "", "IsPhonenumber" => "0"]);
+    // print "<pre>";
+    // print_r($result);
+    // print "</pre>";
+
 
 
     
-//     $service_types = explode(',', $result['data']['ServiceType']);
-//     $SubscriptionNumber = array_unique(explode(',', $result['data']['SubscriptionNumber']));
-//     $WirelessCarrier = explode(',', $result['data']['WirelessCarrier']);
-//     $DeviceModel = '';
-//     $CarrierStatus = explode(',', $result['data']['CarrierStatus']);
-//     $ContractExpirationDate = explode(',', $result['data']['ContractExpirationDate']);
-//     $BillableCostCentre = explode(',', $result['data']['BillableCostCentre']);
-//     $SubscriptionCountry = explode(',', $result['data']['SubscriptionCountry']);
-//     $BusinessJustification = explode(',', $result['data']['BusinessJustification']);
-//     $SubscriptionType = explode(',', $result['data']['SubscriptionType']);
-//     $losCostCentre = explode(',', $result['data']['LOSCostCentre']);
-//     $RoleAssignment = explode(',', $result['data']['RoleAssignment']);
-//    // echo $role[0];
+   
 
-//     $clean_service_types = array_filter(array_map('trim', $service_types), function ($value, $key) {
-//         return $value !== "" && trim($key) !== "";
-//     }, ARRAY_FILTER_USE_BOTH);
-
-//     $service_type_fst_index = array_keys($clean_service_types)[0];
-
-
-  if(isset($result['data']['ServiceType']) && $result['data']['ServiceType'] != '') {
+    if(isset($result['data']['ServiceType']) && $result['data']['ServiceType'] != '') {
        $service_types = explode(',', $result['data']['ServiceType']);
     } 
     else 
@@ -260,13 +245,16 @@ function eligibility_lookup()
 
     }
 
+    
+
+    
 
     $api_res = $result['data'];
-
-    //$filteredData = array_intersect_key($api_res, array_flip(['DeviceModel', 'CarrierStatus', 'WirelessCarrier', 'ContractExpirationDate', 'LOSCostCentre', 'SubscriptionCountry', 'BusinessJustification', 'SubscriptionType', 'ServiceType', 'RoleAssignment']));
-     if (is_array($api_res)) {
+    if (is_array($api_res)) {
        $filteredData = array_intersect_key($api_res, array_flip(['DeviceModel', 'CarrierStatus', 'WirelessCarrier', 'ContractExpirationDate', 'LOSCostCentre', 'SubscriptionCountry', 'BusinessJustification', 'SubscriptionType', 'ServiceType', 'RoleAssignment', 'Country']));
     }   
+
+    
     ?>
     <?php if (is_user_logged_in()) { ?>
         <?php if ($role[0] == 'employee' || $role[1] == 'employee') { ?>
@@ -279,6 +267,7 @@ function eligibility_lookup()
                 mobile subscription information. </div>
         <?php } ?>
 
+
         <form>
             <div class="topfield searchfield informationouter">
                 <div class="innerdiv lookupby">Lookup By : </div>
@@ -286,7 +275,7 @@ function eligibility_lookup()
 
                     <select name="searchBy" id="searchBy" class="customselectDrop">
                         <option value="email" selected> Email </option>
-                         <?php   if ( in_array( 'client_admin', (array) $current_user->roles, true ) ||  in_array( 'help_desk', (array) $current_user->roles, true ) ) { ?>
+                        <?php   if ( in_array( 'client_admin', (array) $current_user->roles, true ) ||  in_array( 'help_desk', (array) $current_user->roles, true ) ) { ?>
                             <option value="mobileNumber"> Mobile Number </option> 
                         <?php } ?>
                         
@@ -329,7 +318,7 @@ function eligibility_lookup()
                             value="<?php echo $result['data']['LastName']; ?>" readonly="readonly" />
                     </div>
 
-                    <div class="infoinnerdiv" style="display:none;"  id="show_email_address" >
+                    <div class="infoinnerdiv" style="display:none;" id="show_email_address">
                         <span>Email Address</span><input type="text" name="email" id="logged_useremail" value="<?php echo $uemail; ?>"
                             readonly="readonly" />
                     </div>

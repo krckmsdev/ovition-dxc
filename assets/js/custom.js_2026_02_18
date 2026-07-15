@@ -22,10 +22,10 @@ jQuery(document).ready(function () {
     $("#frm_field_845_container").hide();
     $("#frm_field_848_container").hide(); 
   }
-   if (serviceType === "Data Only") {
-      $("#frm_field_1044_container").show();
+    if (serviceType === "Data Only") {
+      $("#frm_field_1047_container").show();
     }else {
-      $("#frm_field_1044_container").hide();
+      $("#frm_field_1047_container").hide();
     }
 
   // get value from cdata
@@ -553,10 +553,11 @@ jQuery(document).ready(function () {
            $("#frm_field_845_container").hide();
            $("#frm_field_848_container").hide();
           }
+
           if (ServiceType[index] === "Data Only") {
-            $("#frm_field_1044_container").show();
+            $("#frm_field_1047_container").show();
           } else {
-           $("#frm_field_1044_container").hide();
+           $("#frm_field_1047_container").hide();
           }
 
           // );
@@ -3260,10 +3261,10 @@ jQuery(document).ready(function () {
            $("#frm_field_845_container").hide();
            $("#frm_field_848_container").hide();
           }
-          if (serviceType === "Data Only") {
-            $("#frm_field_1044_container").show();
+          if (ServiceType === "Data Only") {
+            $("#frm_field_1047_container").show();
           } else {
-            $("#frm_field_1044_container").hide();
+            $("#frm_field_1047_container").hide();
           
           }
 

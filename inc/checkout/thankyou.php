@@ -27,9 +27,8 @@ function ticket_approve_and_reject_callback()
     }
 
     $current_user = wp_get_current_user();
-    $serviceNowApiUrl = 'https://apimgmt-prod-cac.azure-api.net/now/stratix/insert'; 
-    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 9c9854be06b549489579d0bf7f392147']; 
-
+    $serviceNowApiUrl = 'https://ovation-api-management.azure-api.net/now/stratix/insert';
+    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 3df49be61cdf4b8f9d9b8da32fc31051'];
 
     $data["insert"]["import_set_run"] = '';
     $data["insert"]["template_import_log"] = '';
@@ -86,8 +85,8 @@ function ticket_approve_and_reject_callback()
 
 function create_ticket($data): void
 {
-    $serviceNowApiUrl = 'https://apimgmt-prod-cac.azure-api.net/now/stratix/insert'; 
-    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 9c9854be06b549489579d0bf7f392147']; 
+    $serviceNowApiUrl = 'https://ovation-api-management.azure-api.net/now/stratix/insert';
+    $header = ['Content-Type: application/json', 'Ocp-Apim-Subscription-Key: 3df49be61cdf4b8f9d9b8da32fc31051'];
 
     create_service_now_log('Service Now Log Start For Order Id - ' . $data["insert"]["u_order_number"]);
 

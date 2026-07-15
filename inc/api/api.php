@@ -40,9 +40,12 @@
             print_r($response);
             --------------
 */
-
-define('API_HOST', 'http://128.24.65.165:8073/ApprRequest.svc');
-
+/*
+* LOOKUP API : http://20.48.178.28:8090/ApprRequest.svc/FetchFraserEquipmentDetails
+http://20.48.178.28:8090/ApprRequest.svc/FetchFraserAccessoriesDetails
+http://20.48.178.28:8090/ApprRequest.svc/FetchFraserEquipmentDetails
+*/
+define('API_HOST', 'http://52.191.66.247:8081/ApprRequest.svc');
 function callApi($method, $url, $headers = [], $body = null, $timeout = 30)
 {
     $curl = curl_init();
@@ -92,18 +95,7 @@ function callApi($method, $url, $headers = [], $body = null, $timeout = 30)
 /*add_action('wp_head','lookup_api');
 add_action('wp_head','accessory_options');
 add_action('wp_head','mobile_devices');*/
-function lookup_api($data = [])
-{
-    //echo '3333';die();
-    if (empty($data)) {
-        $data = ['EmailAddress' => 'adele.lane@fraserhealth.ca', "PhoneNumber"=>"", "IsPhonenumber"=>"0"];
-    }
-    
-    $response = callApi('POST', API_HOST . '/FetchDXCEmployeeMasterLookup', [
-        'Content-Type: application/json',
-    ], $data);
-    return $response;
-}
+
 function lookup_api_new($data = [])
 {
     //echo '3333';die();
@@ -117,16 +109,17 @@ function lookup_api_new($data = [])
     ], $data);
   
     if(isset($response['data']['FirstName']) && $response['data']['FirstName'] != '') {
-      // $names = explode(' ', $response['data']['FirstName']);
-		 $names = explode(' ', trim(str_replace("\xC2\xA0", ' ', html_entity_decode($response['data']['FirstName']))));
+        
+       $names = explode(' ', trim(str_replace("\xC2\xA0", ' ', html_entity_decode($response['data']['FirstName']))));
     } 
     else 
     {
-        $names = [''];
+        $names = [];
     }
+   // print_r($names);
     $response['data']['FirstName'] = $names[0] ?? '';   
     $response['data']['LastName'] = $names[1] ?? '';   
-	$surname = $names[2] ?? '';
+    $surname = $names[2] ?? '';
     if($surname != '') {
         $response['data']['LastName'] .= ' '.$surname;
     }
@@ -135,6 +128,21 @@ function lookup_api_new($data = [])
     // print_r($response);
     // print "</pre>";
     // die("ddsdsdsdsd");
+    return $response;
+}
+function lookup_api($data = [])
+{
+    //echo '3333';die();
+    if (empty($data)) {
+        $data = ['EmailAddress' => 'adele.lane@fraserhealth.ca', "PhoneNumber"=>"", "IsPhonenumber"=>"0"];
+    }
+    
+    $response = callApi('POST', API_HOST . '/FetchDXCEmployeeMasterLookup', [
+        'Content-Type: application/json',
+    ], $data);
+    // print "<pre>";
+    // print_r($response);
+    // print "</pre>";
     return $response;
 }
 
@@ -215,7 +223,7 @@ function country_carrier($data = [])
     // $response = callApi('POST', API_HOST . '/FetchDXCAllCarriers', [
     //     'Content-Type: application/json',
     // ], $data);
-    $response = callApi('POST', API_HOST . '/FetchDXCCarriersByCountry', [
+      $response = callApi('POST', API_HOST . '/FetchDXCCarriersByCountry', [
         'Content-Type: application/json',
     ], $data);
     //var_dump($response);die();

@@ -134,17 +134,17 @@ $ticket_id = get_query_var('view_ticket_id');
                 }
                 
                 echo '</div>';
-                
+				
                 $approver_email = Helper::getTicketMeta($ticket->id, 'cf_approver_email');
                 $action = '';
 
                 if ($ticket->status == 'waitingforapproval') {
                 	if (array_intersect(['client_admin'], (array) $user->roles) || ($approver_email === $user->user_email)) {
                     
-                        $approve_status = Helper::getTicketMeta($ticket->id, 'approve_status');
+                   		 $approve_status = Helper::getTicketMeta($ticket->id, 'approve_status');
 
-                        //$action .= '@@'.$approve_status.$ticket->id;
-
+                   		 //$action .= '@@'.$approve_status.$ticket->id;
+                
                         if ($approve_status == 'approved') {
                             $action = '<div class="ticket_status_wrap" data-id="' . $ticket_id . '">
                                       <a javascript:void(0); style="text-align:center;" class="button">Approved</a></div>';

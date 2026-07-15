@@ -9,6 +9,7 @@ if ( ! function_exists( 'b7ectg_theme_enqueue_styles' ) ) {
     }
 }
 
+
 /* Unregistered Widgets */
 if ( ! function_exists( 'b7ectg_unregister_widget' ) ) {
     add_action( 'widgets_init', 'b7ectg_unregister_widget' );
@@ -61,11 +62,6 @@ function remove_unwanted_assets() {
 
      wp_dequeue_script('wc-order-attribution');
     wp_deregister_script('wc-order-attribution');
-	
-	  wp_dequeue_script('chart');
-    wp_deregister_script('chart');
-	
-	
 }
 add_action('wp_enqueue_scripts', 'remove_unwanted_assets', 100);
 

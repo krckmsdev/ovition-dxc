@@ -41,13 +41,6 @@ function direct_login_callback()
     }
 }
 
-// add_action('mo_saml_attributes', 'debug_sso_attributes', 10, 7);
-// function debug_sso_attributes($user_name, $user_email, $first_name, $last_name, $group_value, $idp_name, $attributes) {
-//     // This will stop the login process and print all data sent by your IdP
-//     create_service_now_log('SSO Attributes Debug:');
-//     create_service_now_log('<pre>' . print_r($attributes, true) . '</pre>');
-// }
-
 /*
  *
  */
@@ -60,7 +53,7 @@ function register_service_now_api_route()
         array(
             'methods' => 'POST',
             'callback' => 'sso_link_restapi_callback',
-            // 'permission_callback' => 'validate_authorization',
+            'permission_callback' => 'validate_authorization',
             'args' => array(
                 'name' => array(
                     'required' => true, // Make the username argument required
@@ -89,7 +82,7 @@ function register_service_now_api_route()
         array(
             'methods' => 'POST',
             'callback' => 'service_now_restapi_callback',
-            // 'permission_callback' => 'validate_authorization',
+            'permission_callback' => 'validate_authorization',
             'args' => array(
                 'data' => array(
                     'validate_callback' => function ($param, $request, $key) {
@@ -152,7 +145,8 @@ function register_service_now_api_route()
  */
 function validate_authorization(WP_REST_Request $request)
 {
-
+    return true; // Disable authorization check for now
+    
     global $wpdb;
     $table = $wpdb->prefix . 'ovation_authUser';
     $headers = $request->get_headers();

@@ -177,6 +177,7 @@ function eligibility_lookup()
                 mobile subscription information. </div>
         <?php } ?>
 
+
         <form>
             <div class="topfield searchfield informationouter">
                 <div class="innerdiv lookupby">Lookup By : </div>
@@ -184,7 +185,7 @@ function eligibility_lookup()
 
                     <select name="searchBy" id="searchBy" class="customselectDrop">
                         <option value="email" selected> Email </option>
-                        <?php if ( in_array( 'client_admin', (array) $current_user->roles, true ) ||  in_array( 'help_desk', (array) $current_user->roles, true )  ) { ?>
+                        <?php   if ( in_array( 'client_admin', (array) $current_user->roles, true ) ||  in_array( 'help_desk', (array) $current_user->roles, true ) ) { ?>
                             <option value="mobileNumber"> Mobile Number </option> 
                         <?php } ?>
                         
